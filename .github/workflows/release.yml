@@ -17,6 +17,7 @@ env:
 
   DEBUG: ${{ vars.DEBUG || 'false' }}
 
+  # Docker / Container registry
   REGISTRY_NAME: ${{ vars.REGISTRY_NAME || 'ghcr.io' }}
   REGISTRY_ORG: ${{ vars.REGISTRY_ORG || 'liquidlogiclabs' }}
 
@@ -31,9 +32,15 @@ env:
 
   CREATE_RELEASE: ${{ vars.CREATE_RELEASE || 'true' }}
 
+  # GitHub Packages npm
   NPM_REGISTRY_URL: ${{ vars.NPM_REGISTRY_URL || 'https://npm.pkg.github.com' }}
   NPM_SCOPE: ${{ vars.NPM_SCOPE || '@liquidlogiclabs' }}
   PUBLISH_NPM: ${{ vars.PUBLISH_NPM || 'true' }}
+
+  # Public npmjs.com
+  NPMJS_REGISTRY_URL: ${{ vars.NPMJS_REGISTRY_URL || 'https://registry.npmjs.org/' }}
+  NPMJS_SCOPE: ${{ vars.NPMJS_SCOPE || vars.NPM_SCOPE || '@liquidlogiclabs' }}
+  PUBLISH_NPMJS: ${{ vars.PUBLISH_NPMJS || 'true' }}
 
 jobs:
   test:
@@ -74,8 +81,7 @@ jobs:
         id: version
         uses: LiquidLogicLabs/git-action-tag-validate-version@v2
         with:
-          tag: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
-          version-type: semver
+          tag: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}\n          version-type: semver
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
@@ -102,9 +108,9 @@ jobs:
         with:
           images: ${{ env.REGISTRY_NAME }}/${{ env.REGISTRY_ORG }}/${{ env.IMAGE_NAME }}
           tags: |
-            type=match,pattern=v?(\d+),group=1
-            type=match,pattern=v?(\d+\.\d+),group=1
-            type=match,pattern=v?(\d+\.\d+\.\d+),group=1
+            type=match,pattern=v?(\\d+),group=1
+            type=match,pattern=v?(\\d+\\.\\d+),group=1
+            type=match,pattern=v?(\\d+\\.\\d+\\.\\d+),group=1
             type=raw,value={{commit_date 'YYYYMMDDHHmm'}}
             type=raw,value={{tag}},enable=${{ startsWith(github.ref, 'refs/tags/') }}
             type=raw,value={{tag}}-{{sha}},enable=${{ startsWith(github.ref, 'refs/tags/') }}
@@ -234,7 +240,7 @@ jobs:
           name: npm-package
           path: ${{ steps.npm-pack.outputs.tarball }}
 
-      - name: Publish to npm registry
+      - name: Publish to GitHub Packages
         if: env.PUBLISH_NPM != 'false' && steps.version.outputs.is-valid == 'true' && startsWith(github.ref, 'refs/tags/')
         run: |
           set +e
@@ -244,13 +250,55 @@ jobs:
           echo "$OUTPUT"
           if [ $EXIT_CODE -ne 0 ]; then
             if echo "$OUTPUT" | grep -q 'Cannot publish over existing version'; then
-              echo "::notice::Version already published to registry, skipping."
+              echo "::notice::Version already published to GitHub Packages, skipping."
             else
               exit $EXIT_CODE
             fi
           fi
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN || secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish to public npmjs.com
+        if: env.PUBLISH_NPMJS != 'false' && steps.version.outputs.is-valid == 'true' && startsWith(github.ref, 'refs/tags/')
+        run: |
+          NPMJS_TOKEN="${{ secrets.NPMJS_TOKEN || secrets.NPM_TOKEN }}"
+          if [ -z "$NPMJS_TOKEN" ]; then
+            echo "::notice::NPMJS_TOKEN secret is not configured; skipping publish to npmjs.com."
+            exit 0
+          fi
+
+          # If npmjs scope differs from package.json scope, adjust package name dynamically
+          CURRENT_PKG_NAME=$(node -p "require('./package.json').name")
+          PKG_BASE_NAME="${CURRENT_PKG_NAME##*/}"
+          TARGET_SCOPE="${{ env.NPMJS_SCOPE }}"
+          if [ -n "$TARGET_SCOPE" ]; then
+            TARGET_PKG_NAME="${TARGET_SCOPE}/${PKG_BASE_NAME}"
+          else
+            TARGET_PKG_NAME="${PKG_BASE_NAME}"
+          fi
+
+          if [ "$CURRENT_PKG_NAME" != "$TARGET_PKG_NAME" ]; then
+            echo "Adjusting package name for npmjs: $CURRENT_PKG_NAME -> $TARGET_PKG_NAME"
+            npm pkg set name="$TARGET_PKG_NAME"
+          fi
+
+          # Configure auth token for public npm registry
+          npm config set //registry.npmjs.org/:_authToken "$NPMJS_TOKEN"
+
+          set +e
+          OUTPUT=$(npm publish --registry="${{ env.NPMJS_REGISTRY_URL }}" --access public 2>&1)
+          EXIT_CODE=$?
+          set -e
+          echo "$OUTPUT"
+          if [ $EXIT_CODE -ne 0 ]; then
+            if echo "$OUTPUT" | grep -q 'Cannot publish over existing version'; then
+              echo "::notice::Version already published to npmjs.com, skipping."
+            else
+              exit $EXIT_CODE
+            fi
+          fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPMJS_TOKEN || secrets.NPM_TOKEN }}
 
   # ---------- GitHub / Gitea release ----------
 
@@ -307,9 +355,13 @@ jobs:
             ---
             ## Installation
 
-            ### npm
+            ### npm (Public npmjs or npx)
             ```bash
-            npm install -g ${{ env.NPM_SCOPE }}/${{ env.IMAGE_NAME }}
+            # Global install
+            npm install -g ${{ env.NPMJS_SCOPE || env.NPM_SCOPE }}/${{ env.IMAGE_NAME }}
+
+            # Or run directly without installing
+            npx ${{ env.NPMJS_SCOPE || env.NPM_SCOPE }}/${{ env.IMAGE_NAME }} -i ./docs -o ./pdfs
             ```
 
             ### Docker

@@ -2,11 +2,14 @@
 
 Convert Markdown files with Mermaid diagrams to high-quality PDF documents.
 
-[![npm](https://img.shields.io/npm/v/@liquidlogiclabs/markdown-mermaidjs-to-pdf)](https://github.com/LiquidLogicLabs/markdown-mermaidjs-to-pdf/packages)
-[![Container Image](https://img.shields.io/badge/ghcr-liquidlogiclabs%2Fmarkdown--mermaidjs--to--pdf-blue)](https://github.com/LiquidLogicLabs/markdown-mermaidjs-to-pdf/pkgs/container/markdown-mermaidjs-to-pdf)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![GitHub Repository](https://img.shields.io/badge/github-liquidlogiclabs%2Fmarkdown--mermaidjs--to--pdf-black)](https://github.com/liquidlogiclabs/markdown-mermaidjs-to-pdf)
-[![Release](https://github.com/liquidlogiclabs/markdown-mermaidjs-to-pdf/actions/workflows/release.yml/badge.svg)](https://github.com/liquidlogiclabs/markdown-mermaidjs-to-pdf/actions/workflows/release.yml)
+[![npm version](https://img.shields.io/npm/v/@liquidlogiclabs/markdown-mermaidjs-to-pdf.svg?logo=npm)](https://www.npmjs.com/package/@liquidlogiclabs/markdown-mermaidjs-to-pdf)
+[![GitHub Release](https://img.shields.io/github/v/release/LiquidLogicLabs/markdown-mermaidjs-to-pdf?logo=github)](https://github.com/LiquidLogicLabs/markdown-mermaidjs-to-pdf/releases)
+[![Container Image](https://img.shields.io/badge/ghcr-liquidlogiclabs%2Fmarkdown--mermaidjs--to--pdf-blue?logo=docker)](https://github.com/LiquidLogicLabs/markdown-mermaidjs-to-pdf/pkgs/container/markdown-mermaidjs-to-pdf)
+[![CI](https://github.com/LiquidLogicLabs/markdown-mermaidjs-to-pdf/actions/workflows/ci.yml/badge.svg)](https://github.com/LiquidLogicLabs/markdown-mermaidjs-to-pdf/actions/workflows/ci.yml)
+[![Release](https://github.com/LiquidLogicLabs/markdown-mermaidjs-to-pdf/actions/workflows/release.yml/badge.svg)](https://github.com/LiquidLogicLabs/markdown-mermaidjs-to-pdf/actions/workflows/release.yml)
+[![Node](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen.svg?logo=node.js)](https://nodejs.org/)
+[![Mermaid](https://img.shields.io/badge/mermaid-12.4.0-ff69b4.svg)](https://mermaid.js.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ## Purpose
 
@@ -22,10 +25,11 @@ This tool converts Markdown files containing Mermaid diagrams into professional 
 
 - **Batch Processing** - Convert multiple markdown files at once
 - **Full Markdown Support** - Headers, lists, tables, code blocks, and more
-- **Mermaid Diagram Rendering** - All diagram types (flowcharts, sequence, class, state, etc.)
+- **Mermaid 12.4.0 Support** - All diagram types including Architecture, Kanban, Packet, Block, and XY Chart
+- **Strict Diagram Verification** - Fast failure and zero tolerance for diagram rendering errors
 - **YAML Front Matter** - Parse front matter metadata for PDF document properties and optional styled title blocks
-- **High-Quality PDF Output** - Professional formatting with clean typography
-- **Docker and npm** - Install via npm or run as a Docker container
+- **High-Quality PDF Output** - Professional formatting with clean typography and vector SVG diagrams
+- **Docker and npm** - Install via public npm, GitHub Packages, or run multi-arch Docker container (`linux/amd64`, `linux/arm64`)
 
 ## Supported Mermaid Diagrams
 
@@ -50,22 +54,45 @@ This tool converts Markdown files containing Mermaid diagrams into professional 
 
 ## Installation
 
-### npm (requires Node.js >= 20)
+### Public npm (Recommended)
+
+Requires Node.js >= 20.0.0.
 
 ```bash
 # Install globally
 npm install -g @liquidlogiclabs/markdown-mermaidjs-to-pdf
 
-# Or run without installing
+# Or run directly on-demand without installing
 npx @liquidlogiclabs/markdown-mermaidjs-to-pdf -i ./docs -o ./pdfs
 ```
 
-Puppeteer downloads a Chromium binary automatically during install (~280 MB). No other system dependencies are required.
+Puppeteer locates your system Chrome/Chromium installation automatically, or you can supply `PUPPETEER_EXECUTABLE_PATH`.
 
-### Docker (pull)
+### GitHub Packages (npm)
+
+To install from GitHub Packages, configure your `~/.npmrc` or project `.npmrc`:
+
+```ini
+@liquidlogiclabs:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+Then install:
 
 ```bash
+npm install -g @liquidlogiclabs/markdown-mermaidjs-to-pdf
+```
+
+### Docker (Multi-Arch)
+
+Pre-built multi-architecture container images (`linux/amd64` and `linux/arm64`) with bundled Chromium and Mermaid are hosted on GitHub Container Registry (GHCR):
+
+```bash
+# Pull the latest image
 docker pull ghcr.io/liquidlogiclabs/markdown-mermaidjs-to-pdf:latest
+
+# Or pull a specific release version
+docker pull ghcr.io/liquidlogiclabs/markdown-mermaidjs-to-pdf:1.2.0
 ```
 
 ## Quick Start
@@ -87,7 +114,7 @@ markdown-mermaidjs-to-pdf -i ./docs -o ./pdfs
 # Convert files from ./input to ./output (defaults)
 markdown-mermaidjs-to-pdf
 
-# Specify directories
+# Specify input and output directories
 markdown-mermaidjs-to-pdf -i ./docs -o ./pdfs
 
 # Short alias
@@ -105,7 +132,7 @@ markdown-mermaidjs-to-pdf -i ./docs -o ./pdfs --no-logging
 
 ### Docker (run)
 
-The image runs the converter by default; you only pass volume mounts and any CLI options after the image name.
+The container runs the converter by default; simply mount your input and output directories:
 
 ```bash
 # Convert all markdown files in ./data/input to ./data/output
@@ -134,7 +161,7 @@ docker run --rm \
   -e LOG_LEVEL=debug \
   ghcr.io/liquidlogiclabs/markdown-mermaidjs-to-pdf:latest
 
-# Pass CLI options after the image name (e.g. verbose, custom dirs, front matter)
+# Pass CLI options after the image name
 docker run --rm \
   -v $(pwd)/docs:/data/input \
   -v $(pwd)/pdfs:/data/output \
@@ -213,53 +240,7 @@ Front matter is always stripped from the visible document content. It is used in
 With `--front-matter styled`, a formatted title block is rendered at the top of the PDF:
 
 ```bash
-# Build image locally
-docker build -f docker/Dockerfile -t liquidlogiclabs/markdown-mermaidjs-to-pdf:latest .
-
-# Run with custom log level
-docker run --rm \
-  -v $(pwd)/data/input:/data/input \
-  -v $(pwd)/data/output:/data/output \
-  -e LOG_LEVEL=debug \
-  liquidlogiclabs/markdown-mermaidjs-to-pdf:latest
-
-# Run with debug mode enabled
-docker run --rm \
-  -v $(pwd)/data/input:/data/input \
-  -v $(pwd)/data/output:/data/output \
-  -e MARKDOWN_MERMAIDJS_TO_PDF_DEBUG=true \
-  liquidlogiclabs/markdown-mermaidjs-to-pdf:latest
-
-# Disable logging
-docker run --rm \
-  -v $(pwd)/data/input:/data/input \
-  -v $(pwd)/data/output:/data/output \
-  -e LOGGING_ENABLED=false \
-  liquidlogiclabs/markdown-mermaidjs-to-pdf:latest
-
-# Custom PDF margins and format (Letter size with custom margins)
-docker run --rm \
-  -v $(pwd)/data/input:/data/input \
-  -v $(pwd)/data/output:/data/output \
-  -e PDF_FORMAT=Letter \
-  -e PDF_MARGIN_TOP=0.5in \
-  -e PDF_MARGIN_BOTTOM=0.5in \
-  liquidlogiclabs/markdown-mermaidjs-to-pdf:latest
-
-# Increase file size limit for large documents
-docker run --rm \
-  -v $(pwd)/data/input:/data/input \
-  -v $(pwd)/data/output:/data/output \
-  -e MAX_FILE_SIZE=20971520 \
-  liquidlogiclabs/markdown-mermaidjs-to-pdf:latest
-
-# Enable markdown line breaks and increase diagram limit
-docker run --rm \
-  -v $(pwd)/data/input:/data/input \
-  -v $(pwd)/data/output:/data/output \
-  -e MARKDOWN_BREAKS=true \
-  -e MAX_MERMAID_DIAGRAMS=100 \
-  liquidlogiclabs/markdown-mermaidjs-to-pdf:latest
+markdown-mermaidjs-to-pdf -i ./docs -o ./pdfs --front-matter styled
 ```
 
 This displays the title as a large heading, followed by the description, author, and date in a styled header block separated from the document content by a divider.
@@ -277,11 +258,11 @@ This displays the title as a large heading, followed by the description, author,
 ## Architecture
 
 1. **CLI Interface** - Command-line argument parsing (Commander)
-2. **Front Matter Parser** - Extracts YAML metadata from markdown (gray-matter)
+2. **Front Matter Parser** - Extracts YAML metadata from markdown
 3. **Markdown Parser** - Converts markdown to HTML (marked)
-4. **Mermaid Renderer** - Renders diagrams to SVG (mermaid.js via Puppeteer)
+4. **Mermaid Renderer** - Progressive rendering to SVG with strict error gating (Mermaid 12.4.0 via Puppeteer)
 5. **PDF Generator** - Converts HTML to PDF (Puppeteer)
-6. **PDF Metadata** - Embeds document properties into PDF (pdf-lib)
+6. **PDF Metadata & Verification** - Embeds document properties and deep structural PDF validation (pdf-lib)
 7. **Logging System** - Configurable logging (Winston)
 
 ## Contributing
