@@ -55,4 +55,9 @@
 ## Slash Commands
 
 Type `/bmad-` in Copilot Chat to see all available BMAD workflows and agent activators. Agents are also available in the agents dropdown.
+
+## Shared Project Standards
+
+For shared codebase architecture, testing conventions, and rendering pipeline rules, refer to [AGENTS.md](../AGENTS.md).
+
 <!-- BMAD:END -->
