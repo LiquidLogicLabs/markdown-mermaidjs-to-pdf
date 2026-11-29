@@ -207,6 +207,14 @@ Some text.`;
       const type = converter.detectDiagramType(code);
       expect(type).toBe('class');
     });
+
+    test('should detect newer diagram types (xychart, block, packet, kanban, architecture)', () => {
+      expect(converter.detectDiagramType('xychart-beta\n  x-axis [1, 2]')).toBe('xychart');
+      expect(converter.detectDiagramType('block-beta\n  columns 1')).toBe('block');
+      expect(converter.detectDiagramType('packet-beta\n  0-15: "Version"')).toBe('packet');
+      expect(converter.detectDiagramType('kanban\n  todo')).toBe('kanban');
+      expect(converter.detectDiagramType('architecture-beta\n  group api')).toBe('architecture');
+    });
   });
 
   describe('YAML front matter parsing', () => {
@@ -604,7 +612,7 @@ graph TD
   describe('getMermaidCdnUrl', () => {
     test('should return CDN URL with default version', () => {
       const url = converter.getMermaidCdnUrl();
-      expect(url).toContain('cdn.jsdelivr.net/npm/mermaid@10.6.1');
+      expect(url).toContain('cdn.jsdelivr.net/npm/mermaid@12.4.0');
     });
 
     test('should respect MERMAID_VERSION environment variable', () => {

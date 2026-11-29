@@ -46,6 +46,7 @@ npm run dev
 | `npm start` | Run the converter |
 | `npm run dev` | Run with auto-restart (nodemon) |
 | `npm test` | Run unit tests (Jest) |
+| `npm run test:verify` | Run deep structural and metadata verification on generated PDFs |
 | `npm run lint` | Run ESLint |
 | `npm run format` | Format code with Prettier |
 | `npm run ci` | Run CI workflow locally via act |
@@ -56,7 +57,8 @@ npm run dev
 ## Testing
 
 - **Unit tests**: `npm test` runs Jest on `tests/unit/`.
-- **E2E**: `npm run test:e2e` runs the E2E workflow locally via [act](https://github.com/nektos/act) (installs deps, runs the converter on sample files, verifies PDFs are generated).
+- **E2E**: `npm run test:e2e` runs the E2E workflow locally via [act](https://github.com/nektos/act) (installs deps, runs the converter on sample files, runs `scripts/verify-pdfs.js` to verify PDF validity, structure, and embedded metadata).
+- **Deep PDF Verification**: `node scripts/verify-pdfs.js <outputDir>` inspects generated PDFs with `pdf-lib` to guarantee non-empty content, zero diagram rendering errors, valid binary structure, and accurate metadata embedding.
 
 ## Docker Development
 

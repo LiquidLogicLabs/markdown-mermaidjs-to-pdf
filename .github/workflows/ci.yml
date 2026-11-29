@@ -12,3 +12,8 @@ jobs:
   test:
     name: Test
     uses: ./.github/workflows/test.yml
+
+  e2e:
+    name: E2E Verification
+    needs: test
+    uses: ./.github/workflows/e2e.yml

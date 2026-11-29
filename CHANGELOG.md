@@ -2,7 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased] - 2026-02-03
+## [Unreleased]
+
+### 🚀 Mermaid Upgrade & Diagram Support
+- **Upgraded Mermaid.js**: Updated default runtime and bundled Docker library to **Mermaid 12.4.0** (featuring ELK default layout engine and neo theme styling).
+- **New Diagram Types**: Added detection and rendering support for newer Mermaid diagram types: XY charts (`xychart-beta`), Block diagrams (`block-beta`), Packet diagrams (`packet-beta`), Kanban boards (`kanban`), and Architecture diagrams (`architecture-beta`).
+- **Comprehensive Verification Sample**: Added `samples/mermaid-12-verification.md` exercising all new diagram types.
+
+### 🛡️ Quality Gate & PDF Verification
+- **Strict Diagram Rendering Error Detection**: When any Mermaid diagram fails rendering in the browser, conversion throws an error immediately instead of silently embedding red error boxes (configurable via `STRICT_MERMAID_RENDERING`).
+- **Deep PDF Verification Script**: Added `scripts/verify-pdfs.js` (`npm run test:verify`) inspecting PDF files using `pdf-lib` to ensure non-empty size, valid uncorrupted PDF structure, page count > 0, front matter metadata integrity, and presence of vector graphics operators.
+- **Release & CI Gating**: Added E2E verification step to `.github/workflows/ci.yml` and gated Docker and npm publishing in `.github/workflows/release.yml` on successful completion of both unit tests and deep PDF verification.
+
+### 🤖 Automation
+- **Automated Dependency Checks**: Added `scripts/check-and-update-dependencies.js` and daily GitHub Action `.github/workflows/auto-dependency-update.yml` to check for upstream Mermaid releases, run the full verification test suite, and open verified PRs automatically.
+
+## [1.1.6] - 2026-02-03
 
 ### 🚀 Performance Improvements
 

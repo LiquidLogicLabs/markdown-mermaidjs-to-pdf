@@ -42,6 +42,11 @@ This tool converts Markdown files containing Mermaid diagrams into professional 
 - [Timeline](https://mermaid.js.org/syntax/timeline.html)
 - [ZenUML](https://mermaid.js.org/syntax/zenuml.html)
 - [Sankey Diagrams](https://mermaid.js.org/syntax/sankey.html)
+- [XY Charts](https://mermaid.js.org/syntax/xychart.html)
+- [Block Diagrams](https://mermaid.js.org/syntax/block.html)
+- [Packet Diagrams](https://mermaid.js.org/syntax/packet.html)
+- [Kanban](https://mermaid.js.org/syntax/kanban.html)
+- [Architecture](https://mermaid.js.org/syntax/architecture.html)
 
 ## Installation
 
@@ -176,6 +181,8 @@ Each input file produces a PDF with the same base name: `guide.md` becomes `guid
 | `PDF_MARGIN_RIGHT` | `1in` | PDF right margin |
 | `PDF_MARGIN_BOTTOM` | `1in` | PDF bottom margin |
 | `PDF_MARGIN_LEFT` | `1in` | PDF left margin |
+| `MERMAID_VERSION` | `12.4.0` | Mermaid.js version to load from CDN (default: `12.4.0`) |
+| `STRICT_MERMAID_RENDERING` | `true` | Fail conversion immediately if any Mermaid diagram fails to render |
 
 ## YAML Front Matter
 

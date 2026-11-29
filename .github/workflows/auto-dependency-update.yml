@@ -1,0 +1,86 @@
+name: Auto Dependency Update & Release
+
+on:
+  schedule:
+    # Run daily at 04:00 UTC
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+    inputs:
+      force_run:
+        description: 'Force run check'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check-and-update:
+    name: Check Dependencies & Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check for dependency updates
+        id: check
+        run: node scripts/check-and-update-dependencies.js
+
+      - name: Install Puppeteer system dependencies for testing
+        if: steps.check.outputs.updated == 'true' || github.event.inputs.force_run == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+
+      - name: Run linting
+        if: steps.check.outputs.updated == 'true' || github.event.inputs.force_run == 'true'
+        run: npm run lint
+
+      - name: Run unit tests
+        if: steps.check.outputs.updated == 'true' || github.event.inputs.force_run == 'true'
+        run: npm test
+
+      - name: Run E2E test & PDF deep verification
+        if: steps.check.outputs.updated == 'true' || github.event.inputs.force_run == 'true'
+        run: |
+          mkdir -p data/input data/output
+          cp samples/*.md data/input/
+          npm start -- -i data/input -o data/output -v --front-matter styled
+          node scripts/verify-pdfs.js data/output
+
+      - name: Configure Git user
+        if: steps.check.outputs.updated == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Create Pull Request with Verified Update
+        if: steps.check.outputs.updated == 'true'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "chore(deps): update Mermaid to ${{ steps.check.outputs.new_version }}"
+          title: "chore(deps): update Mermaid to ${{ steps.check.outputs.new_version }}"
+          body: |
+            Automated update of Mermaid.js from `${{ steps.check.outputs.old_version }}` to `${{ steps.check.outputs.new_version }}`.
+
+            ### Verification Status
+            - [x] ESLint passed
+            - [x] Jest unit tests passed
+            - [x] E2E PDF conversion completed with 0 diagram errors
+            - [x] Deep PDF structural & metadata verification passed
+
+            Once merged, triggering a release tag will automatically build and publish verified Docker and npm packages.
+          branch: "auto-update/mermaid-${{ steps.check.outputs.new_version }}"
+          delete-branch: true

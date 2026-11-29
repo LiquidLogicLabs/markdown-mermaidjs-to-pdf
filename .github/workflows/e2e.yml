@@ -40,15 +40,7 @@ jobs:
           fi
 
       - name: Run converter (local)
-        run: npm start -- -i data/input -o data/output
+        run: npm start -- -i data/input -o data/output -v --front-matter styled
 
-      - name: Verify PDFs
-        run: |
-          if [ "$(ls -A data/output/*.pdf 2>/dev/null)" ]; then
-            echo "✓ E2E passed - PDF(s) generated"
-            ls data/output/*.pdf
-          else
-            echo "✗ E2E failed - No PDF generated"
-            ls -la data/output/ 2>/dev/null || true
-            exit 1
-          fi
+      - name: Deep verify generated PDFs
+        run: node scripts/verify-pdfs.js data/output

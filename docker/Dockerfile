@@ -20,7 +20,7 @@ COPY src/ ./src/
 
 # Bundle Mermaid.js locally to avoid CDN dependency at runtime
 RUN mkdir -p vendor && \
-    wget -q -O vendor/mermaid.min.js "https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"
+    wget -q -O vendor/mermaid.min.js "https://cdn.jsdelivr.net/npm/mermaid@12.4.0/dist/mermaid.min.js"
 
 RUN mkdir -p logs /data/input /data/output /data/logs && \
     addgroup -g 1001 -S nodejs && \

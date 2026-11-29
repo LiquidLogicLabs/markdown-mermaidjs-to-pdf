@@ -333,6 +333,11 @@ class MarkdownConverter {
     if (firstLine.includes('timeline')) {return 'timeline';}
     if (firstLine.includes('zenuml')) {return 'zenuml';}
     if (firstLine.includes('sankey')) {return 'sankey';}
+    if (firstLine.includes('xychart')) {return 'xychart';}
+    if (firstLine.includes('block')) {return 'block';}
+    if (firstLine.includes('packet')) {return 'packet';}
+    if (firstLine.includes('kanban')) {return 'kanban';}
+    if (firstLine.includes('architecture')) {return 'architecture';}
 
     return 'unknown';
   }
@@ -559,7 +564,7 @@ class MarkdownConverter {
   }
 
   getMermaidCdnUrl() {
-    const mermaidVersion = process.env.MERMAID_VERSION || '10.6.1';
+    const mermaidVersion = process.env.MERMAID_VERSION || '12.4.0';
     return `https://cdn.jsdelivr.net/npm/mermaid@${mermaidVersion}/dist/mermaid.min.js`;
   }
 
@@ -726,6 +731,7 @@ class MarkdownConverter {
                 debugDiv.innerText = `Mermaid: ${i + 1}/${diagrams.length} diagrams rendered successfully...`;
               }
             } catch (error) {
+              console.error('Mermaid render error for diagram ' + i + ' (' + code.substring(0, 40) + '...):', error.message);
               // Show error for this diagram
               diagram.innerHTML = `<div style="color: red; border: 1px solid red; padding: 10px;">Mermaid Diagram Error: ${error.message}</div>`;
               failed++;
@@ -752,6 +758,11 @@ class MarkdownConverter {
           renderedDiagrams: renderStatus.rendered,
           failedDiagrams: renderStatus.failed
         });
+
+        const strictMode = process.env.STRICT_MERMAID_RENDERING !== 'false';
+        if (strictMode && renderStatus.failed > 0) {
+          throw new Error(renderStatus.failed + ' of ' + renderStatus.total + ' Mermaid diagrams failed to render');
+        }
 
         // Update debug output to show final status (only if debug is enabled)
         if (debugEnabled) {
