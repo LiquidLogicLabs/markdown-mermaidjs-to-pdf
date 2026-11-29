@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [1.2.0] - 2026-11-29
 
 ### 🚀 Mermaid Upgrade & Diagram Support
 - **Upgraded Mermaid.js**: Updated default runtime and bundled Docker library to **Mermaid 12.4.0** (featuring ELK default layout engine and neo theme styling).
