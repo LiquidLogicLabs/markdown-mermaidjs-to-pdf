@@ -20,6 +20,7 @@ RUN npm ci --ignore-scripts && npm cache clean --force
 COPY src/ ./src/
 COPY tests/ ./tests/
 COPY samples/ ./samples/
+COPY scripts/ ./scripts/
 COPY jest.config.js ./
 
 # Bundle Mermaid.js locally

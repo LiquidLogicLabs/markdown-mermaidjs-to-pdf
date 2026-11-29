@@ -28,7 +28,7 @@ echo ""
 
 echo "Step 1: Building Test Image"
 echo "================================"
-$RUNTIME build -t "$IMAGE_NAME" -f "$PROJECT_ROOT/docker/Dockerfile.test" --ignorefile "$PROJECT_ROOT/docker/Dockerfile.test.dockerignore" "$PROJECT_ROOT"
+$RUNTIME build -t "$IMAGE_NAME" -f "$PROJECT_ROOT/docker/Dockerfile.test" "$PROJECT_ROOT"
 echo "✓ Test image built"
 echo ""
 
@@ -47,6 +47,8 @@ set -e
 echo "--- E2E: Converting sample files ---"
 mkdir -p /tmp/test-output
 node src/root/app/index.js -i samples -o /tmp/test-output -v --front-matter styled
+
+node scripts/verify-pdfs.js /tmp/test-output
 
 PDF_COUNT=$(ls -1 /tmp/test-output/*.pdf 2>/dev/null | wc -l)
 MD_COUNT=$(ls -1 samples/*.md 2>/dev/null | wc -l)
