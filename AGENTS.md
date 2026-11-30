@@ -30,16 +30,16 @@ This repository contains shared conventions and instructions for AI developer as
 ## Git Workflow & Worktree Lifecycle (Owner Rule: 2026-11-29)
 
 Every agent must follow this lifecycle when completing work on a branch or worktree:
-1. **Finish & Merge**:
-   - Merge work locally into `main` (or maintenance branch). Confirm with owner before merging if owner confirmation is required.
+1. **Finish & Merge Locally**:
+   - Merge work locally into `main` (or maintenance branch). Confirm with the owner first if confirmation is needed.
    - Do not open PRs on our own code unless specifically requested.
-   - Push to remote and verify CI is green.
+   - **PUSH ONLY ON REQUEST**: Do NOT push `main`, `maintenance`, or any other branch to the remote server unless the owner explicitly asks you to.
 2. **Clean Up Worktrees & Branches**:
-   - Once merged and verified, remove the worktree: `git worktree remove <path>`
+   - Once merged locally, remove the worktree: `git worktree remove <path>`
    - Delete the local branch: `git branch -d <branch>`
-   - Delete the remote tracking branch if one was pushed: `git push origin --delete <branch>`
+   - Only delete a remote tracking branch if the owner previously asked to push one.
 3. **Safety Checks**:
-   - Before deleting, verify with `git status` and `git cherry <base> <branch>` to ensure no uncommitted or unmerged commits are lost.
+   - Before deleting, verify with `git status` and `git cherry <base> <branch>` to ensure no uncommitted or unmerged work is lost.
    - Never use `-D` or `--force` over unmerged work.
    - If work is unfinished or blocked, retain the branch/worktree and inform the owner why.
 
