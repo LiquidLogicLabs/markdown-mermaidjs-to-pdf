@@ -19,13 +19,29 @@ This repository contains shared conventions and instructions for AI developer as
 2. **Diagram Rendering Rules**:
    - Diagrams are rendered inside Puppeteer in the browser context via `window.mermaid.render()`.
    - **Strict Diagram Rendering**: When any diagram fails to render, conversion throws an error immediately unless `STRICT_MERMAID_RENDERING=false`.
-   - Supported diagram syntax: Standard markdown triple backtick ````mermaid```` and pandoc ````{ .mermaid }````.
+   - Supported diagram syntax: Standard markdown triple backtick ````mermaid```` and pandoc ````{ .mermaid }````, including TreeView (`treeView-beta`).
    - Default Mermaid version: Configured in `converter.js` (`12.4.0`) and bundled into Docker image `vendor/mermaid.min.js`.
 
 3. **Validation & Quality Gates**:
    - Always run `npm test` (Jest unit tests) and `npm run lint` (ESLint) before committing.
    - Always verify PDF outputs with `npm run test:verify` (`scripts/verify-pdfs.js`) which inspects binary validity, page count, and embedded vector graphics.
    - Releases (`.github/workflows/release.yml`) require both `test` and `e2e` (PDF verification) jobs to pass.
+
+## Git Workflow & Worktree Lifecycle (Owner Rule: 2026-11-29)
+
+Every agent must follow this lifecycle when completing work on a branch or worktree:
+1. **Finish & Merge**:
+   - Merge work locally into `main` (or maintenance branch). Confirm with owner before merging if owner confirmation is required.
+   - Do not open PRs on our own code unless specifically requested.
+   - Push to remote and verify CI is green.
+2. **Clean Up Worktrees & Branches**:
+   - Once merged and verified, remove the worktree: `git worktree remove <path>`
+   - Delete the local branch: `git branch -d <branch>`
+   - Delete the remote tracking branch if one was pushed: `git push origin --delete <branch>`
+3. **Safety Checks**:
+   - Before deleting, verify with `git status` and `git cherry <base> <branch>` to ensure no uncommitted or unmerged commits are lost.
+   - Never use `-D` or `--force` over unmerged work.
+   - If work is unfinished or blocked, retain the branch/worktree and inform the owner why.
 
 ## BMAD Method & LiquidLogicLabs Extensions (l3io)
 
