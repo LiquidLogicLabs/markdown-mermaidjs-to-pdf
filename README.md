@@ -25,7 +25,7 @@ This tool converts Markdown files containing Mermaid diagrams into professional 
 
 - **Batch Processing** - Convert multiple markdown files at once
 - **Full Markdown Support** - Headers, lists, tables, code blocks, and more
-- **Mermaid 12.4.0 Support** - All diagram types including Architecture, Kanban, Packet, Block, and XY Chart
+- **Mermaid 12.4.0 Support** - All diagram types including Architecture, Kanban, Packet, Block, XY Chart, and TreeView
 - **Strict Diagram Verification** - Fast failure and zero tolerance for diagram rendering errors
 - **YAML Front Matter** - Parse front matter metadata for PDF document properties and optional styled title blocks
 - **High-Quality PDF Output** - Professional formatting with clean typography and vector SVG diagrams
@@ -51,6 +51,7 @@ This tool converts Markdown files containing Mermaid diagrams into professional 
 - [Packet Diagrams](https://mermaid.js.org/syntax/packet.html)
 - [Kanban](https://mermaid.js.org/syntax/kanban.html)
 - [Architecture](https://mermaid.js.org/syntax/architecture.html)
+- [TreeView (Beta)](https://mermaid.ai/open-source/syntax/treeView.html)
 
 ## Installation
 

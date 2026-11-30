@@ -90,3 +90,17 @@ kanban
   Done
     [Task 0: Review codebase]
 ```
+
+## 7. TreeView Diagram (Mermaid 11.14+)
+
+```mermaid
+treeView-beta
+  my-project/
+    src/
+      index.js
+      converter.js
+    docker/
+      Dockerfile
+    package.json
+    README.md
+```

@@ -338,6 +338,7 @@ class MarkdownConverter {
     if (firstLine.includes('packet')) {return 'packet';}
     if (firstLine.includes('kanban')) {return 'kanban';}
     if (firstLine.includes('architecture')) {return 'architecture';}
+    if (firstLine.includes('treeview')) {return 'treeview';}
 
     return 'unknown';
   }

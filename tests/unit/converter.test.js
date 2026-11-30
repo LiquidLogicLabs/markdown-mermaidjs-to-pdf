@@ -208,12 +208,13 @@ Some text.`;
       expect(type).toBe('class');
     });
 
-    test('should detect newer diagram types (xychart, block, packet, kanban, architecture)', () => {
+    test('should detect newer diagram types (xychart, block, packet, kanban, architecture, treeview)', () => {
       expect(converter.detectDiagramType('xychart-beta\n  x-axis [1, 2]')).toBe('xychart');
       expect(converter.detectDiagramType('block-beta\n  columns 1')).toBe('block');
       expect(converter.detectDiagramType('packet-beta\n  0-15: "Version"')).toBe('packet');
       expect(converter.detectDiagramType('kanban\n  todo')).toBe('kanban');
       expect(converter.detectDiagramType('architecture-beta\n  group api')).toBe('architecture');
+      expect(converter.detectDiagramType('treeView-beta\n  my-project/\n    src/')).toBe('treeview');
     });
   });
 
