@@ -25,7 +25,7 @@ COPY jest.config.js ./
 
 # Bundle Mermaid.js locally
 RUN mkdir -p vendor && \
-    wget -q -O vendor/mermaid.min.js "https://cdn.jsdelivr.net/npm/mermaid@12.4.0/dist/mermaid.min.js"
+    wget -q -O vendor/mermaid.min.js "https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js"
 
 RUN mkdir -p logs /data/input /data/output /tmp/test-output && \
     addgroup -g 1001 -S nodejs && \
