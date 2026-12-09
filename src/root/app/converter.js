@@ -565,7 +565,7 @@ class MarkdownConverter {
   }
 
   getMermaidCdnUrl() {
-    const mermaidVersion = process.env.MERMAID_VERSION || '12.4.0';
+    const mermaidVersion = process.env.MERMAID_VERSION || '12.4.1';
     return `https://cdn.jsdelivr.net/npm/mermaid@${mermaidVersion}/dist/mermaid.min.js`;
   }
 

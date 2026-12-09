@@ -613,7 +613,7 @@ graph TD
   describe('getMermaidCdnUrl', () => {
     test('should return CDN URL with default version', () => {
       const url = converter.getMermaidCdnUrl();
-      expect(url).toContain('cdn.jsdelivr.net/npm/mermaid@12.4.0');
+      expect(url).toContain('cdn.jsdelivr.net/npm/mermaid@12.4.1');
     });
 
     test('should respect MERMAID_VERSION environment variable', () => {
